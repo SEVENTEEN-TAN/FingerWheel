@@ -88,3 +88,9 @@ BT="$ANDROID_HOME/build-tools/35.0.0" J="$ANDROID_HOME/platforms/android-35/andr
 无障碍服务用于浮窗、可选按键过滤和触摸模拟，未申请读取窗口内容的能力。应用未声明联网权限。Shizuku 授权具有较高权限，请仅对可信构建授权。
 
 本项目采用 [MIT 许可证](LICENSE)。[Shizuku API](https://github.com/RikkaApps/Shizuku-API) 的许可见 [Shizuku-LICENSE.txt](Shizuku-LICENSE.txt)。输入事件设计参考 [scrcpy](https://github.com/Genymobile/scrcpy)，不包含其服务端。
+
+## 自动发布
+
+维护者更新 AndroidManifest.xml 中的 versionName 并递增 versionCode 后，推送对应标签（例如版本 0.2 对应 v0.2），即可触发 [发布工作流](.github/workflows/release.yml)。首次发布也可在 Actions → Publish Android APK → Run workflow 选择 main，工作流按清单版本创建新标签。已有发布不会被覆盖。
+
+v0.1 首次发布复用已签名的 APK 并对比重编译的字节码。后续版本的构建任务使用仓库 Actions Secret `FINGERWHEEL_KEYSTORE_BASE64` 保存的测试签名，校验签名证书指纹。只有发布任务申请仓库内容写入权限。发布后自动回下载 APK 和 SHA-256 文件进行验证。请勿将签名文件或其 Base64 内容提交到仓库。

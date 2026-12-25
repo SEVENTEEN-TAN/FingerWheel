@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")"
 BT=${BT:-../android-15}
 J=${J:-../android-35/android.jar}
@@ -24,6 +24,7 @@ java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 
 "$BT/d8" --min-api 26 --lib "$J" --output out/dex out/app.jar lib/*.jar
 (cd out/dex && zip -q ../base.apk classes.dex)
 "$BT/zipalign" -f -P 16 4 out/base.apk out/aligned.apk
+if [[ "${UNSIGNED_ONLY:-0}" == 1 ]]; then exit 0; fi
 if [ ! -f signing.jks ]; then keytool -genkeypair -keystore signing.jks -storepass android -keypass android -alias wheel -keyalg RSA -keysize 3072 -validity 9000 -dname "CN=Wheel Local Test"; fi
 "$BT/apksigner" sign --ks signing.jks --ks-pass pass:android --out out/Wheel-0.1.apk out/aligned.apk
 "$BT/apksigner" verify --verbose out/Wheel-0.1.apk
